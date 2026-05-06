@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rental Inspection Scorecard</title>
+    <meta name="theme-color" content="#1d6b4f" />
+    <meta name="description" content="Offline-ready rental inspection checklist with live scoring and shareable results." />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="background-orb orb-a" aria-hidden="true"></div>
+    <div class="background-orb orb-b" aria-hidden="true"></div>
+
+    <main class="page">
+      <header class="hero">
+        <p class="eyebrow">House Viewing Toolkit</p>
+        <h1>Rental Inspection Scorecard</h1>
+        <p class="hero-subtitle">
+          Check each item while touring the property. The summary score updates live.
+        </p>
+      </header>
+
+      <section class="property-bar" aria-label="Property details">
+        <label for="address" class="input-label">Property address</label>
+        <div class="address-row">
+          <input
+            id="address"
+            name="address"
+            type="text"
+            autocomplete="street-address"
+            placeholder="e.g. 221B Baker Street, London"
+          />
+          <button id="copy-share-link" type="button" class="button button-primary">
+            Copy Share Link
+          </button>
+          <button id="reset-all" type="button" class="button button-ghost">Reset</button>
+        </div>
+        <p id="share-feedback" class="share-feedback" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="summary" aria-label="Score summary">
+        <article class="summary-card overall">
+          <p class="summary-label">Overall score</p>
+          <p id="overall-score" class="summary-score">0%</p>
+          <p id="overall-rating" class="summary-rating rating-poor">Poor</p>
+          <div class="meter" aria-hidden="true">
+            <div id="overall-meter-fill" class="meter-fill"></div>
+          </div>
+          <p id="progress-text" class="summary-meta">0 of 40 checks completed</p>
+        </article>
+
+        <article class="summary-card categories">
+          <p class="summary-label">Category breakdown</p>
+          <ul id="category-breakdown" class="category-breakdown"></ul>
+        </article>
+      </section>
+
+      <section id="checklist" class="checklist" aria-label="Inspection checklist"></section>
+    </main>
+
+    <template id="category-template">
+      <article class="category-card">
+        <header class="category-header">
+          <h2 class="category-title"></h2>
+          <p class="category-score"></p>
+        </header>
+        <ul class="item-list"></ul>
+      </article>
+    </template>
+
+    <template id="item-template">
+      <li>
+        <label class="check-item">
+          <input type="checkbox" />
+          <span class="item-text"></span>
+        </label>
+      </li>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
