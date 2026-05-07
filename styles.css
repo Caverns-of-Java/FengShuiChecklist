@@ -59,6 +59,7 @@ body {
 
 .hero,
 .property-bar,
+.compass-section,
 .summary,
 .category-card {
   background: var(--card);
@@ -128,7 +129,8 @@ h1 {
 
 #address:focus,
 button:focus,
-.check-item input:focus {
+.check-item input:focus,
+.compass-field input:focus {
   outline: 3px solid #7ec9ab;
   outline-offset: 1px;
 }
@@ -165,6 +167,44 @@ button:focus,
   margin: 0.45rem 0 0;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+.compass-section {
+  border-radius: 18px;
+  padding: 1rem;
+  animation: rise-in 690ms ease-out both;
+}
+
+.compass-heading {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.compass-subheading {
+  margin: 0.25rem 0 0.9rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.compass-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.65rem;
+}
+
+.compass-field input {
+  width: 100%;
+  border: 1px solid #b7ab89;
+  background: #fff;
+  color: var(--text);
+  border-radius: 12px;
+  padding: 0.75rem 0.85rem;
+  font-size: 1rem;
+  font-family: inherit;
 }
 
 .summary {
@@ -341,6 +381,10 @@ button:focus,
   .summary {
     grid-template-columns: 1fr;
   }
+
+  .compass-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 700px) {
@@ -355,5 +399,9 @@ button:focus,
 
   .button {
     width: 100%;
+  }
+
+  .compass-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }

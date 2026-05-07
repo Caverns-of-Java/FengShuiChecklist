@@ -1,4 +1,4 @@
-const CACHE_NAME = "rental-inspection-cache-v1";
+const CACHE_NAME = "rental-inspection-cache-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",

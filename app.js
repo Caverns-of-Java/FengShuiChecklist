@@ -1,6 +1,17 @@
 const STORAGE_KEY = "rental-inspection-v1";
 const QUERY_KEY = "s";
 
+const COMPASS_DIRECTIONS = [
+  { key: "n",  label: "North" },
+  { key: "ne", label: "North East" },
+  { key: "e",  label: "East" },
+  { key: "se", label: "South East" },
+  { key: "s",  label: "South" },
+  { key: "sw", label: "South West" },
+  { key: "w",  label: "West" },
+  { key: "nw", label: "North West" }
+];
+
 const CHECKLIST_DATA = [
   {
     title: "1. Entryway",
@@ -11,7 +22,8 @@ const CHECKLIST_DATA = [
       "Entry does NOT face a bathroom",
       "Entry does NOT face a toilet",
       "Entry does NOT face the kitchen",
-      "Hallway is not narrow or dark"
+      "Hallway is not narrow or dark",
+      "Entry does NOT face stairs leading up"
     ]
   },
   {
@@ -104,9 +116,27 @@ const elements = {
 };
 
 const totalItems = CHECKLIST_DATA.reduce((sum, group) => sum + group.items.length, 0);
+
+function defaultCompass() {
+  const obj = {};
+  COMPASS_DIRECTIONS.forEach(function(d) { obj[d.key] = ""; });
+  return obj;
+}
+
+function restoreCompass(raw) {
+  const result = defaultCompass();
+  if (raw && typeof raw === "object") {
+    COMPASS_DIRECTIONS.forEach(function(d) {
+      if (typeof raw[d.key] === "string") { result[d.key] = raw[d.key]; }
+    });
+  }
+  return result;
+}
+
 const state = {
   address: "",
-  checks: Array(totalItems).fill(false)
+  checks: Array(totalItems).fill(false),
+  compass: defaultCompass()
 };
 
 function encodeState(payload) {
@@ -149,6 +179,7 @@ function loadInitialState() {
     if (parsed && typeof parsed === "object") {
       state.address = typeof parsed.address === "string" ? parsed.address : "";
       state.checks = clampChecks(parsed.checks);
+      state.compass = restoreCompass(parsed.compass);
       return;
     }
   }
@@ -162,16 +193,19 @@ function loadInitialState() {
     const parsed = JSON.parse(stored);
     state.address = typeof parsed.address === "string" ? parsed.address : "";
     state.checks = clampChecks(parsed.checks);
+    state.compass = restoreCompass(parsed.compass);
   } catch (error) {
     state.address = "";
     state.checks = Array(totalItems).fill(false);
+    state.compass = defaultCompass();
   }
 }
 
 function saveState() {
   const payload = {
     address: state.address,
-    checks: state.checks
+    checks: state.checks,
+    compass: state.compass
   };
 
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -285,7 +319,8 @@ function setFeedback(message, isError = false) {
 async function copyShareLink() {
   const payload = {
     address: state.address,
-    checks: state.checks
+    checks: state.checks,
+    compass: state.compass
   };
 
   const encoded = encodeState(payload);
@@ -303,8 +338,13 @@ async function copyShareLink() {
 function resetAll() {
   state.address = "";
   state.checks = Array(totalItems).fill(false);
+  state.compass = defaultCompass();
 
   elements.address.value = "";
+  COMPASS_DIRECTIONS.forEach(function(d) {
+    const input = document.getElementById("dir-" + d.key);
+    if (input) { input.value = ""; }
+  });
   window.localStorage.removeItem(STORAGE_KEY);
 
   const url = new URL(window.location.href);
@@ -321,6 +361,16 @@ function bindInputs() {
   elements.address.addEventListener("input", (event) => {
     state.address = event.target.value;
     saveState();
+  });
+
+  COMPASS_DIRECTIONS.forEach(function(d) {
+    const input = document.getElementById("dir-" + d.key);
+    if (!input) { return; }
+    input.value = state.compass[d.key];
+    input.addEventListener("input", function(event) {
+      state.compass[d.key] = event.target.value;
+      saveState();
+    });
   });
 
   elements.copyShareLink.addEventListener("click", copyShareLink);
